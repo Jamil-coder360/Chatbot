@@ -12,6 +12,7 @@ import {
 
 import type { User } from "@/types/user";
 import { api, userApi } from "@/services/api";
+import { disconnectSocket } from "@/services/socket";
 
 interface AuthContextType {
   user: User | null;
@@ -119,6 +120,7 @@ export const AuthProvider = ({
   const signOut = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    disconnectSocket();
 
     setUser(null);
   }, []);

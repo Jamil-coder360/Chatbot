@@ -23,7 +23,6 @@ export default function ChatLayout() {
   const { active } = chat;
 
   const router = useRouter();
-
   useEffect(() => {
     if (ready && !user) {
       router.replace("/login");
@@ -108,12 +107,15 @@ export default function ChatLayout() {
             )}
             <MessageList
               messages={chat.messages}
-              meId={user?.id ?? ""}
-              typing={false}
+              meId={user.id}
+              loading={chat.messagesLoading}
+              typing={chat.isTyping}
             />
             <ChatInput
               onSend={chat.send}
+              onTyping={chat.sendTyping}
               disabled={!active.id || chat.messagesLoading}
+              sending={chat.sending}
             />
           </section>
 

@@ -8,11 +8,13 @@ import type { Message } from "@/types/message";
 interface MessageListProps {
   messages: Message[];
   meId: string;
-  typing: boolean;
+  loading?: boolean;
+  typing?: boolean;
 }
 export default function MessageList({
   messages,
   meId,
+  loading = false,
   typing,
 }: MessageListProps) {
   const end = useRef<HTMLDivElement>(null);
@@ -28,6 +30,10 @@ export default function MessageList({
       <div className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-500 shadow-sm">
         Today
       </div>
+
+      {loading && messages.length === 0 && (
+        <p className="text-center text-sm text-mute">Loading messages...</p>
+      )}
 
       {messages.map((m) => (
         <MessageBubble key={m.id} message={m} mine={m.senderId === meId} />
