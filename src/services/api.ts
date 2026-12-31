@@ -1,6 +1,8 @@
 
 import type { User } from "@/types/user";
 import type { Conversation, Message } from "@/types/message";
+import type { Group } from "@/types/group";
+
 
 const BASE =
   process.env.NEXT_PUBLIC_API_URL ??
@@ -27,7 +29,9 @@ async function request<T>(
   });
 
   const json = await res.json().catch(() => ({}));
-
+// console.log("API URL:", url);
+console.log("HTTP STATUS:", res.status);
+console.log("API RESPONSE:", json);
   if (!res.ok || json.success === false) {
     throw new Error(json.message || "Request failed");
   }
@@ -118,4 +122,68 @@ export const api = {
 
   messages: (chatId: string) =>
     request<Message[]>(`/chats/${chatId}/messages`),
+};
+
+
+
+export const groupApi = {
+  createGroup: (name: string) =>
+    request<Group>("/groups", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  getMyGroups: () =>
+    request<Group[]>("/groups", {
+      method: "GET",
+    }),
+
+  joinGroup: (inviteCode: string) =>
+    request<Group>("/groups/join", {
+      method: "POST",
+      body: JSON.stringify({ inviteCode }),
+    }),
+
+  getGroupDetails: (groupId: string) =>
+    request<Group>(`/groups/${groupId}`, {
+      method: "GET",
+    }),
+
+  renameGroup: (groupId: string, name: string) =>
+    request<Group>(`/groups/${groupId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ name }),
+    }),
+
+  deleteGroup: (groupId: string) =>
+    request<{ groupId: string }>(`/groups/${groupId}`, {
+      method: "DELETE",
+    }),
+
+  leaveGroup: (groupId: string) =>
+    request<{ message: string }>(`/groups/${groupId}/leave`, {
+      method: "DELETE",
+    }),
+
+  getMessages: (
+    groupId: string,
+    cursor?: string,
+    limit = 20
+  ) => {
+    const params = new URLSearchParams({
+      limit: String(limit),
+    });
+
+    if (cursor) {
+      params.set("cursor", cursor);
+    }
+
+    return request<{
+      messages: unknown[];
+      nextCursor: string | null;
+      hasMore: boolean;
+    }>(`/groups/${groupId}/messages?${params.toString()}`, {
+      method: "GET",
+    });
+  },
 };

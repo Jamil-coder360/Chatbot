@@ -17,6 +17,8 @@ const paths = {
   mail: "M3 5h18v14H3zM3 7l9 6 9-6",
   user: "M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+  x: "M18 6 6 18M6 6l12 12",
+    plus: "M12 5v14M5 12h14",
 } as const;
 export type IconName = keyof typeof paths;
 
